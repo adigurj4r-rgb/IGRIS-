@@ -1,0 +1,30 @@
+name: Build PROJECT IGRIS Android APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip PROJECT IGRIS
+        run: unzip -o "PROJECT_IGRIS_v1.0*.zip" -d .
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - name: Build Debug APK
+        working-directory: PROJECT_IGRIS/android
+        run: gradle assembleDebug --stacktrace --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PROJECT-IGRIS-debug-apk
+          path: PROJECT_IGRIS/android/app/build/outputs/apk/debug/app-debug.apk
